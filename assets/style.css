@@ -135,6 +135,8 @@ html, body { background: var(--bg); }
     radial-gradient(36% 34% at 70% 88%, var(--blob-3), transparent 70%);
 }
 [data-testid="stAppViewContainer"], [data-testid="stMain"] { background: transparent !important; }
+/* links to sections (#how, #model) scroll smoothly; the page scrolls inside stMain */
+html, [data-testid="stMain"] { scroll-behavior: smooth; }
 
 /* ---------- text and native Streamlit widgets in both themes ---------- */
 .stApp [data-testid="stMarkdownContainer"],
@@ -203,8 +205,11 @@ html, body { background: var(--bg); }
 .stApp .st-key-back button:hover [data-testid="stIconMaterial"] { transform: translateX(-4px); }
 
 /* ---------- top bar: sticky, full width ---------- */
+/* Streamlit wraps the bar in a box of its own height, and sticky works only inside
+   the parent, so the wrapper is the sticky part */
+[data-testid="stLayoutWrapper"]:has(> .st-key-topbar) { position: sticky; top: 0; z-index: 100; }
 .st-key-topbar {
-  position: sticky; top: 0; z-index: 100;
+  position: relative; z-index: 100;
   background: var(--surface);
   box-shadow: 0 0 0 100vmax var(--surface), 0 1px 0 100vmax var(--border);
   clip-path: inset(-100vmax -100vmax -1px);
@@ -584,6 +589,7 @@ html, body { background: var(--bg); }
 
 /* ---------- people who asked the system for less motion get none ---------- */
 @media (prefers-reduced-motion: reduce) {
+  html, [data-testid="stMain"] { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
     animation-delay: 0s !important; transition-duration: 0.01ms !important;
