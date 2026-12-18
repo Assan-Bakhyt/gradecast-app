@@ -135,6 +135,14 @@ html, body { background: var(--bg); }
     radial-gradient(36% 34% at 70% 88%, var(--blob-3), transparent 70%);
 }
 [data-testid="stAppViewContainer"], [data-testid="stMain"] { background: transparent !important; }
+/* language switch (theme.js): everything below the header fades out quickly,
+   the new texts arrive, then it fades in again */
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > :not(:has(> .st-key-topbar)) {
+  transition: opacity .35s ease, transform .35s ease;
+}
+html.lang-switching [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > :not(:has(> .st-key-topbar)) {
+  opacity: 0; transform: translateY(6px); transition-duration: .15s;
+}
 /* links to sections (#how, #model) scroll smoothly; the page scrolls inside stMain */
 html, [data-testid="stMain"] { scroll-behavior: smooth; }
 

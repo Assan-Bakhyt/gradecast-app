@@ -85,4 +85,44 @@
       btn.classList.remove("spin");
     });
   });
+
+  // Language switch: the page content fades out at once, and fades in again when
+  // the new texts have come from the server (the lang attribute of the page has
+  // changed and the page has stopped changing for a short moment).
+  // The header with the language buttons stays as it is.
+  function waitForNewLanguage(oldLang) {
+    return new Promise(function (resolve) {
+      var main = document.querySelector('[data-testid="stMain"]') || document.body;
+      var done = false;
+      var quiet = null;
+      var observer = new MutationObserver(function () {
+        if (root.lang === oldLang) { return; }
+        clearTimeout(quiet);
+        quiet = setTimeout(finish, 120);
+      });
+      var limit = setTimeout(finish, 1500);   // never wait longer than this
+      function finish() {
+        if (done) { return; }
+        done = true;
+        observer.disconnect();
+        clearTimeout(quiet);
+        clearTimeout(limit);
+        resolve();
+      }
+      observer.observe(main, { childList: true, subtree: true, characterData: true });
+      observer.observe(root, { attributes: true, attributeFilter: ["lang"] });
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    var btn = event.target.closest(".st-key-lang_box button");
+    // a click on the language that is already on changes nothing
+    if (!btn || btn.getAttribute("aria-checked") === "true" || btn.dataset.selected === "true") { return; }
+    var oldLang = root.lang;
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { return; }
+
+    root.classList.add("lang-switching");
+    waitForNewLanguage(oldLang).then(function () { root.classList.remove("lang-switching"); });
+  }, true);
 })();
