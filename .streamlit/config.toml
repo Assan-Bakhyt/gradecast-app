@@ -1,0 +1,19 @@
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false
+
+[browser]
+# Do not send usage statistics anywhere
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#0E1A33"
+backgroundColor = "#F6F8FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0E1A33"
+borderColor = "#E6EAF0"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Inter Tight:https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&display=swap"
+baseRadius = "12px"
+buttonRadius = "full"
