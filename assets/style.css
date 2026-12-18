@@ -211,7 +211,11 @@ html, body { background: var(--bg); }
   padding: 0.55rem 0;
   margin-bottom: 0.5rem;
 }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; white-space: nowrap; color: var(--text); }
+/* the header never becomes a scroll box (a focused button would scroll it sideways) */
+.st-key-topbar, .st-key-topbar_links { overflow: visible !important; }
+.st-key-topbar > [data-testid="stElementContainer"]:first-child { min-width: 0; flex-shrink: 1; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; white-space: nowrap; color: var(--text); min-width: 0; }
+.brand-text { overflow: hidden; text-overflow: ellipsis; }
 .brand-logo {
   width: 30px; height: 30px; border-radius: 8px; background: var(--logo-bg); color: var(--accent);
   display: inline-flex; align-items: center; justify-content: center;
@@ -244,10 +248,10 @@ html, body { background: var(--bg); }
   min-height: 2.5rem;
   padding: 0.3rem 1rem;
   margin: 0 !important;
-  transition: transform .25s var(--ease-spring), background-color .25s, border-color .25s,
-              color .25s, box-shadow .25s;
+  transition: transform .3s var(--ease-out), background-color .3s ease, border-color .3s ease,
+              color .3s ease, box-shadow .3s ease;
 }
-.stApp button[data-variant="segmented_control"] p { color: inherit; }
+.stApp button[data-variant="segmented_control"] p { color: inherit; transition: color .3s ease; }
 .stApp button[data-variant="segmented_control"]:hover {
   border-color: var(--text) !important; transform: translateY(-2px); box-shadow: var(--shadow);
 }
@@ -256,7 +260,9 @@ html, body { background: var(--bg); }
   background: var(--strong) !important;
   border-color: var(--strong) !important;
   color: var(--on-strong) !important;
+  animation: chip-select .35s var(--ease-out);
 }
+@keyframes chip-select { 0% { transform: scale(.94); } 100% { transform: scale(1); } }
 .stApp button[data-variant="segmented_control"][data-selected="true"] p { color: var(--on-strong); }
 
 /* ---------- quiz ---------- */
@@ -275,13 +281,13 @@ html, body { background: var(--bg); }
 .progress { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
 .progress > div {
   height: 100%; width: var(--to); border-radius: 99px; background: var(--plus);
-  animation: progress-grow .6s var(--ease-out) both;
+  animation: progress-grow .7s cubic-bezier(.65, 0, .35, 1) both;
 }
 @keyframes progress-grow { from { width: var(--from); } to { width: var(--to); } }
-.step-head.fwd { animation: slide-from-right .35s var(--ease-out) both; }
-.step-head.back { animation: slide-from-left .35s var(--ease-out) both; }
-@keyframes slide-from-right { from { opacity: 0; transform: translateX(24px); } }
-@keyframes slide-from-left { from { opacity: 0; transform: translateX(-24px); } }
+.step-head.fwd { animation: slide-from-right .45s var(--ease-out) both; }
+.step-head.back { animation: slide-from-left .45s var(--ease-out) both; }
+@keyframes slide-from-right { from { opacity: 0; transform: translateX(32px); } }
+@keyframes slide-from-left { from { opacity: 0; transform: translateX(-32px); } }
 .step-of { color: var(--muted); font-size: 0.8rem; margin-top: 0.75rem; }
 .step-title {
   font-family: 'Inter Tight', 'Inter', sans-serif; font-weight: 800; font-size: 1.75rem;
@@ -289,19 +295,37 @@ html, body { background: var(--bg); }
 }
 .step-sub { color: var(--muted); margin: 0; font-size: 0.95rem; }
 
-/* questions fade in on a new step; the step number in the key gives each
-   step its own animation name, so the animation runs again on every new step */
-[class*="st-key-qbox_"] { animation-duration: .35s; animation-timing-function: var(--ease-out); animation-fill-mode: both; }
+/* questions slide in from the side the step came from, one after another.
+   The step number in the key gives each step its own animation name,
+   so the animation runs again on every new step */
+[class*="st-key-qbox_"] { animation-duration: .45s; animation-timing-function: var(--ease-out); animation-fill-mode: both; }
 [class*="st-key-qbox_"][class*="_s0_"] { animation-name: q-in-0; }
 [class*="st-key-qbox_"][class*="_s1_"] { animation-name: q-in-1; }
 [class*="st-key-qbox_"][class*="_s2_"] { animation-name: q-in-2; }
 [class*="st-key-qbox_"][class*="_s3_"] { animation-name: q-in-3; }
 [class*="st-key-qbox_"][class*="_s4_"] { animation-name: q-in-4; }
-@keyframes q-in-0 { from { opacity: 0; transform: translateY(14px); } }
-@keyframes q-in-1 { from { opacity: 0; transform: translateY(14px); } }
-@keyframes q-in-2 { from { opacity: 0; transform: translateY(14px); } }
-@keyframes q-in-3 { from { opacity: 0; transform: translateY(14px); } }
-@keyframes q-in-4 { from { opacity: 0; transform: translateY(14px); } }
+.st-key-quiz_card:has(.step-head.back) [class*="st-key-qbox_"][class*="_s0_"] { animation-name: q-back-0; }
+.st-key-quiz_card:has(.step-head.back) [class*="st-key-qbox_"][class*="_s1_"] { animation-name: q-back-1; }
+.st-key-quiz_card:has(.step-head.back) [class*="st-key-qbox_"][class*="_s2_"] { animation-name: q-back-2; }
+.st-key-quiz_card:has(.step-head.back) [class*="st-key-qbox_"][class*="_s3_"] { animation-name: q-back-3; }
+.st-key-quiz_card:has(.step-head.back) [class*="st-key-qbox_"][class*="_s4_"] { animation-name: q-back-4; }
+[class*="st-key-qbox_"][class*="_p1"] { animation-delay: .04s; }
+[class*="st-key-qbox_"][class*="_p2"] { animation-delay: .08s; }
+[class*="st-key-qbox_"][class*="_p3"] { animation-delay: .12s; }
+[class*="st-key-qbox_"][class*="_p4"] { animation-delay: .16s; }
+[class*="st-key-qbox_"][class*="_p5"] { animation-delay: .20s; }
+@keyframes q-in-0 { from { opacity: 0; transform: translateX(32px); } }
+@keyframes q-in-1 { from { opacity: 0; transform: translateX(32px); } }
+@keyframes q-in-2 { from { opacity: 0; transform: translateX(32px); } }
+@keyframes q-in-3 { from { opacity: 0; transform: translateX(32px); } }
+@keyframes q-in-4 { from { opacity: 0; transform: translateX(32px); } }
+@keyframes q-back-0 { from { opacity: 0; transform: translateX(-32px); } }
+@keyframes q-back-1 { from { opacity: 0; transform: translateX(-32px); } }
+@keyframes q-back-2 { from { opacity: 0; transform: translateX(-32px); } }
+@keyframes q-back-3 { from { opacity: 0; transform: translateX(-32px); } }
+@keyframes q-back-4 { from { opacity: 0; transform: translateX(-32px); } }
+/* the card clips the slide, so nothing sticks out on a phone */
+.st-key-quiz_card { overflow: hidden; }
 
 [class*="st-key-qbox_"] [data-testid="stWidgetLabel"] p { font-weight: 600; font-size: 0.98rem; color: var(--text); }
 [class*="st-key-qbox_"][class*="_scale"] [role="radiogroup"] { flex-wrap: nowrap; }
@@ -518,6 +542,11 @@ html, body { background: var(--bg); }
   margin-bottom: 0.7rem;
 }
 .footer-note { color: var(--muted); font-size: 0.75rem; text-align: center; margin: 1.5rem 0 0; }
+
+/* ---------- medium screens: the anchor links do not fit next to the controls ---------- */
+@media (max-width: 900px) {
+  [data-testid="stElementContainer"]:has(.nav-link) { display: none !important; }
+}
 
 /* ---------- narrow screens ---------- */
 @media (max-width: 640px) {
