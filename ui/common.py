@@ -67,15 +67,22 @@ def load_assets():
 
 
 def scroll_to_top_if_needed():
-    """Streamlit keeps the scroll position; after a page or step change go to the top."""
+    """Streamlit keeps the scroll position; after a page or step change go to the top.
+
+    The element is drawn on every run and only its number changes. If it appeared
+    on one run and not on the next, every element below it would move one place,
+    and Streamlit would build the whole page again (all entrance animations replay).
+    """
     ss = st.session_state
     if ss.scroll_top:
         ss.scroll_top = False
-        hidden_html(
-            "<script>window.scrollTo({top: 0, behavior: 'smooth'});"
-            "var m = document.querySelector('[data-testid=\"stMain\"]');"
-            "if (m) { m.scrollTo({top: 0, behavior: 'smooth'}); }</script>"
-        )
+        ss.scroll_count = ss.get("scroll_count", 0) + 1
+    hidden_html(
+        f'<script data-n="{ss.get("scroll_count", 0)}">'
+        "window.scrollTo({top: 0, behavior: 'smooth'});"
+        "var m = document.querySelector('[data-testid=\"stMain\"]');"
+        "if (m) { m.scrollTo({top: 0, behavior: 'smooth'}); }</script>"
+    )
 
 
 # ---------- header ----------

@@ -104,10 +104,11 @@ def question_widget(question, step_index, position, show_error):
         ss[key] = ss.answers.get(question)
 
     # The key becomes a CSS class: _s<step>_p<position> drives the entrance
-    # animation, "_scale" = five equal buttons, "_missing" = red
+    # animation, "_scale" = five equal buttons. The key must not change when an
+    # error appears (a new key = a new box, and its animation would run again),
+    # so the red style comes from the .field-error line inside the box.
     box_key = (f"qbox_{question}_s{step_index}_p{position}"
-               + ("_scale" if info["type"] == "scale" else "")
-               + ("_missing" if show_error else ""))
+               + ("_scale" if info["type"] == "scale" else ""))
     with st.container(key=box_key):
         if info["type"] == "num":
             with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
@@ -166,7 +167,12 @@ def progress_bar(index):
     """The bar grows from the value of the previous step to the new one."""
     ss = st.session_state
     new = (index + 1) / len(STEPS) * 100
-    old = ss.progress_from
+    # Remember the start value once per step: if it changed on every click,
+    # the bar would be drawn again and its animation would replay
+    if ss.get("progress_step") != index:
+        ss.progress_start = ss.progress_from
+        ss.progress_step = index
+    old = ss.progress_start
     ss.progress_from = new
     st.html(f'<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" '
             f'aria-valuenow="{new:.0f}"><div style="--from:{old:.0f}%;--to:{new:.0f}%"></div></div>')
@@ -192,8 +198,12 @@ def render():
                 f'<div class="step-of">{t("quiz.step_of").format(n=index + 1, total=len(STEPS))}</div>'
                 f'<h2 class="step-title">{title}</h2><p class="step-sub">{subtitle}</p></div>'
             )
+            # Always one element here (empty when there is no message), so the
+            # questions below keep their places and are not built again
             if ss.notice:
                 st.html(f'<div class="form-error" role="alert">{t(ss.notice)}</div>')
+            else:
+                st.html('<div class="form-error-empty"></div>')
             for position, question in enumerate(step["questions"]):
                 required = not step["optional"] or ss.grades_error
                 show_error = (ss.show_errors and required

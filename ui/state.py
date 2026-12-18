@@ -59,6 +59,7 @@ def go(page, step=None):
         ss.step = step
         ss.step_dir = "fwd"
     ss.progress_from = 0                # the progress bar grows from zero on a new page
+    ss.progress_step = None
     clear_messages()
     ss.scroll_top = True
 

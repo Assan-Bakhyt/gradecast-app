@@ -248,21 +248,18 @@ html, body { background: var(--bg); }
   min-height: 2.5rem;
   padding: 0.3rem 1rem;
   margin: 0 !important;
-  transition: transform .3s var(--ease-out), background-color .3s ease, border-color .3s ease,
-              color .3s ease, box-shadow .3s ease;
+  transition: transform .2s var(--ease-out), background-color .2s ease, border-color .2s ease,
+              color .2s ease, box-shadow .2s ease;
 }
 .stApp button[data-variant="segmented_control"] p { color: inherit; transition: color .3s ease; }
 .stApp button[data-variant="segmented_control"]:hover {
   border-color: var(--text) !important; transform: translateY(-2px); box-shadow: var(--shadow);
 }
-.stApp button[data-variant="segmented_control"]:active { transform: scale(.94); }
 .stApp button[data-variant="segmented_control"][data-selected="true"] {
   background: var(--strong) !important;
   border-color: var(--strong) !important;
   color: var(--on-strong) !important;
-  animation: chip-select .35s var(--ease-out);
 }
-@keyframes chip-select { 0% { transform: scale(.94); } 100% { transform: scale(1); } }
 .stApp button[data-variant="segmented_control"][data-selected="true"] p { color: var(--on-strong); }
 
 /* ---------- quiz ---------- */
@@ -286,8 +283,8 @@ html, body { background: var(--bg); }
 @keyframes progress-grow { from { width: var(--from); } to { width: var(--to); } }
 .step-head.fwd { animation: slide-from-right .45s var(--ease-out) both; }
 .step-head.back { animation: slide-from-left .45s var(--ease-out) both; }
-@keyframes slide-from-right { from { opacity: 0; transform: translateX(32px); } }
-@keyframes slide-from-left { from { opacity: 0; transform: translateX(-32px); } }
+@keyframes slide-from-right { from { opacity: 0; transform: translateX(20px); } }
+@keyframes slide-from-left { from { opacity: 0; transform: translateX(-20px); } }
 .step-of { color: var(--muted); font-size: 0.8rem; margin-top: 0.75rem; }
 .step-title {
   font-family: 'Inter Tight', 'Inter', sans-serif; font-weight: 800; font-size: 1.75rem;
@@ -314,16 +311,16 @@ html, body { background: var(--bg); }
 [class*="st-key-qbox_"][class*="_p3"] { animation-delay: .12s; }
 [class*="st-key-qbox_"][class*="_p4"] { animation-delay: .16s; }
 [class*="st-key-qbox_"][class*="_p5"] { animation-delay: .20s; }
-@keyframes q-in-0 { from { opacity: 0; transform: translateX(32px); } }
-@keyframes q-in-1 { from { opacity: 0; transform: translateX(32px); } }
-@keyframes q-in-2 { from { opacity: 0; transform: translateX(32px); } }
-@keyframes q-in-3 { from { opacity: 0; transform: translateX(32px); } }
-@keyframes q-in-4 { from { opacity: 0; transform: translateX(32px); } }
-@keyframes q-back-0 { from { opacity: 0; transform: translateX(-32px); } }
-@keyframes q-back-1 { from { opacity: 0; transform: translateX(-32px); } }
-@keyframes q-back-2 { from { opacity: 0; transform: translateX(-32px); } }
-@keyframes q-back-3 { from { opacity: 0; transform: translateX(-32px); } }
-@keyframes q-back-4 { from { opacity: 0; transform: translateX(-32px); } }
+@keyframes q-in-0 { from { opacity: 0; transform: translateX(20px); } }
+@keyframes q-in-1 { from { opacity: 0; transform: translateX(20px); } }
+@keyframes q-in-2 { from { opacity: 0; transform: translateX(20px); } }
+@keyframes q-in-3 { from { opacity: 0; transform: translateX(20px); } }
+@keyframes q-in-4 { from { opacity: 0; transform: translateX(20px); } }
+@keyframes q-back-0 { from { opacity: 0; transform: translateX(-20px); } }
+@keyframes q-back-1 { from { opacity: 0; transform: translateX(-20px); } }
+@keyframes q-back-2 { from { opacity: 0; transform: translateX(-20px); } }
+@keyframes q-back-3 { from { opacity: 0; transform: translateX(-20px); } }
+@keyframes q-back-4 { from { opacity: 0; transform: translateX(-20px); } }
 /* the card clips the slide, so nothing sticks out on a phone */
 .st-key-quiz_card { overflow: hidden; }
 
@@ -333,11 +330,12 @@ html, body { background: var(--bg); }
 [class*="st-key-qbox_"] [data-testid="stNumberInput"] [data-testid="stWidgetLabel"] {
   width: max-content; max-width: min(620px, calc(100vw - 4rem));
 }
-[class*="_missing"] [data-testid="stWidgetLabel"] { animation: shake .45s ease-in-out; }
-[class*="_missing"] [data-testid="stWidgetLabel"] p { color: var(--danger) !important; }
-.stApp [class*="_missing"] button[data-variant="segmented_control"],
-.stApp [class*="_missing"] [data-testid="stNumberInputContainer"] { border-color: var(--danger-border) !important; }
-@keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+[data-testid="stElementContainer"]:has(.form-error-empty) { display: none !important; }
+/* the message goes away as soon as no question is marked red */
+.st-key-quiz_card:not(:has(.field-error)) [data-testid="stElementContainer"]:has(.form-error) { display: none !important; }
+[class*="st-key-qbox_"]:has(.field-error) [data-testid="stWidgetLabel"] p { color: var(--danger) !important; }
+.stApp [class*="st-key-qbox_"]:has(.field-error) button[data-variant="segmented_control"],
+.stApp [class*="st-key-qbox_"]:has(.field-error) [data-testid="stNumberInputContainer"] { border-color: var(--danger-border) !important; }
 .field-error { color: var(--danger); font-size: 0.82rem; margin-top: -0.4rem; animation: fade-up .3s var(--ease-out) both; }
 .form-error {
   background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); border-radius: 12px;
