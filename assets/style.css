@@ -412,7 +412,13 @@ html, [data-testid="stMain"] { scroll-behavior: smooth; }
 
 /* the grade counts up from 0 (CSS counter; the real number is in an sr-only span) */
 /* --num is registered as an integer in theme.js (CSS.registerProperty) */
-.count { --num: var(--target); counter-reset: num var(--num); animation: count-up 1s var(--ease-out) both; }
+/* it starts when the card is already visible and counts at an even speed,
+   slowing down only at the end; the marker on the scale moves at the same time */
+.count {
+  --num: var(--target); counter-reset: num var(--num);
+  display: inline-block; text-align: right; font-variant-numeric: tabular-nums;
+  animation: count-up 1.6s .35s cubic-bezier(.25, .1, .3, 1) both;
+}
 .count::before { content: counter(num); }
 @keyframes count-up { from { --num: 0; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
@@ -433,7 +439,7 @@ html, [data-testid="stMain"] { scroll-behavior: smooth; }
   position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px;
   background: var(--text); border: 3px solid var(--surface); border-radius: 50%;
   box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
-  animation: marker-in 1s .1s var(--ease-out) both;
+  animation: marker-in 1.6s .35s cubic-bezier(.25, .1, .3, 1) both;
 }
 @keyframes marker-in { from { left: 0; } }
 .gscale-labels span, .gscale-ends span {

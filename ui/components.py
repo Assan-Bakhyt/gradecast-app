@@ -20,9 +20,14 @@ def pct(grade):
 
 
 def counting_number(value):
-    """A whole number that counts up from 0 (CSS). Screen readers get the real number."""
+    """A whole number that counts up from 0 (CSS). Screen readers get the real number.
+
+    The box is as wide as the final number, so the text next to it does not move
+    while the number grows from one digit to two.
+    """
+    digits = len(str(value))
     return (f'<span class="sr-only">{value}</span>'
-            f'<span class="count" style="--target:{value}" aria-hidden="true"></span>')
+            f'<span class="count" style="--target:{value};min-width:{digits}ch" aria-hidden="true"></span>')
 
 
 def grade_scale(prediction, low=None, high=None, zone_labels=None, end_labels=None):
