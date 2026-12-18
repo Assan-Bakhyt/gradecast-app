@@ -97,15 +97,16 @@ def header(page):
     if "lang_switch" not in ss:
         ss.lang_switch = ss.lang
 
+    # wrap=False: logo and controls always stay in one row, also on a phone
     with st.container(horizontal=True, horizontal_alignment="distribute",
-                      vertical_alignment="center", key="topbar"):
+                      vertical_alignment="center", key="topbar", wrap=False):
         st.html(
             f'<div class="brand"><span class="brand-logo">{ICON_LOGO}</span>'
-            f'<span>{t("app_title")}</span></div>',
+            f'<span class="brand-text">{t("app_title")}</span></div>',
             width="content",
         )
         with st.container(horizontal=True, width="content", vertical_alignment="center",
-                          gap="small", key="topbar_links"):
+                          gap="small", key="topbar_links", wrap=False):
             if page == "home":
                 st.button(t("nav.quiz"), type="tertiary", key="nav_quiz",
                           on_click=go, args=("quiz", 0))

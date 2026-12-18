@@ -81,9 +81,14 @@ tests/              pytest: mapping, predict, languages, navigation (AppTest)
   its colour variables. The switch runs in the browser without a server call. The new
   theme opens as a circle from the theme button (View Transitions API); browsers without
   it change the theme at once.
-- **Motion.** CSS only: entrance animations, the grade counts up from 0, the marker
-  moves along the scale, bars grow from the centre, step changes slide left or right.
-  With "reduce motion" turned on in the system all animations are off.
+- **Motion.** Kept small so the app stays fast on phones: short one-time fade-ins
+  (opacity and transform only), the grade counts up from 0, the marker moves along
+  the scale, bars grow, step changes slide left or right, and the theme switch opens
+  as a circle. No endless animations and no blur filters. With "reduce motion" turned
+  on in the system all animations are off.
+- **Phones.** The header stays one row: below 480 px the app name and the duplicate
+  header buttons are hidden (the same buttons are on the page), and the scale shows
+  only its end labels.
 - **Texts.** Some texts from the design mockups said that the model "looks for similar
   students". That describes KNN, not our model, so we changed them.
 
