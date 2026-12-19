@@ -1,4 +1,4 @@
-"""Train the two app models and save them with their real test metrics.
+"""Train the app model and save it with its real test metrics.
 
 Run from the streamlit_app folder:
     python train.py
@@ -7,7 +7,8 @@ or with another data path:
 
 The cleaning and the split are the same as in the project notebook
 (week4_final/10_Week4_Final.ipynb): drop the 15 students with a missing
-final grade, 80/20 split with random_state=42.
+final grade, 80/20 split with random_state=42. G1 and G2 are not used, as in
+the notebook (they almost repeat the final grade).
 """
 
 import argparse
@@ -36,8 +37,8 @@ def load_clean_data(path):
     return df[~missing_grade].reset_index(drop=True)
 
 
-def train_one(df, with_grades):
-    X = make_features(df, with_grades=with_grades)
+def train_model(df):
+    X = make_features(df)
     y = df["G3"]
 
     # The same 80/20 split as in the notebook
@@ -54,7 +55,6 @@ def train_one(df, with_grades):
     cv = cross_val_score(model, X_train, y_train, cv=5)
     metrics = {
         "model": "StandardScaler + LinearRegression",
-        "with_grades": with_grades,
         "features": list(X.columns),
         "n_features": X.shape[1],
         "n_train": len(X_train),
@@ -83,13 +83,13 @@ def main():
         "n_students": len(df),
         "sklearn_version": sklearn.__version__,
     }
-    for key in ["no_grades", "with_grades"]:
-        model, metrics = train_one(df, with_grades=(key == "with_grades"))
-        joblib.dump(model, MODELS_DIR / MODEL_FILES[key])
-        all_metrics[key] = metrics
-        print(f"{key}: {metrics['n_features']} features, "
-              f"test MAE {metrics['mae']}, RMSE {metrics['rmse']}, R2 {metrics['r2']}, "
-              f"CV R2 {metrics['cv_r2_mean']} +/- {metrics['cv_r2_std']}")
+    key = "no_grades"
+    model, metrics = train_model(df)
+    joblib.dump(model, MODELS_DIR / MODEL_FILES[key])
+    all_metrics[key] = metrics
+    print(f"{metrics['n_features']} features, "
+          f"test MAE {metrics['mae']}, RMSE {metrics['rmse']}, R2 {metrics['r2']}, "
+          f"CV R2 {metrics['cv_r2_mean']} +/- {metrics['cv_r2_std']}")
 
     with open(MODELS_DIR / METRICS_FILE, "w", encoding="utf-8") as f:
         json.dump(all_metrics, f, indent=2, ensure_ascii=False)

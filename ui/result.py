@@ -21,7 +21,7 @@ def main_card(result):
         note = t("result.pass_close")
     else:
         note = t("result.pass_safe")
-    model_note = t("result.model_with" if result["model"]["with_grades"] else "result.model_without")
+    model_note = t("result.model_note")
     band_class = "pass" if result["passed"] else "fail"
     band_text = t("result.bands." + result["band"])
 
@@ -81,23 +81,20 @@ def what_if(answers, base_prediction):
 
 def expert_block(result):
     metrics = load_metrics()
-    used = "with_grades" if result["model"]["with_grades"] else "no_grades"
+    used = "no_grades"
     m = metrics[used]
     with st.expander(f'**{t("result.expert_title")}** · {t("result.expert_caption")}'):
         st.markdown(t("result.expert_used").format(name=result["model"]["name"]))
         st.markdown(t("result.expert_data").format(n=metrics["n_students"]))
         st.markdown(t("result.expert_split").format(n_train=m["n_train"], n_test=m["n_test"]))
         st.markdown(t("result.expert_model").format(
-            version=metrics["sklearn_version"],
-            k1=metrics["no_grades"]["n_features"], k2=metrics["with_grades"]["n_features"]))
+            version=metrics["sklearn_version"], k=m["n_features"]))
 
         cols = t("result.expert_cols")
         lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
-        for key in ["no_grades", "with_grades"]:
+        for key in [used]:
             row = metrics[key]
             name = t(f"result.expert_rows.{key}")
-            if key == used:
-                name = f"**{name}**"
             lines.append(f'| {name} | {row["mae"]:.3f} | {row["rmse"]:.3f} | {row["r2"]:.3f} | '
                          f'{row["cv_r2_mean"]:.3f} ± {row["cv_r2_std"]:.3f} |')
         st.markdown("\n".join(lines))

@@ -36,7 +36,7 @@ trained on real school data shows the most likely grade and what affects it.
 ## 1. How to use the app
 
 1. Open the app and press **Get my grade**.
-2. Answer the quiz. It has 5 short steps and takes about 3 minutes:
+2. Answer the quiz. It has 4 short steps and takes about 3 minutes:
 
    | Step | What we ask |
    |---|---|
@@ -44,7 +44,6 @@ trained on real school data shows the most likely grade and what affects it.
    | 2. Family | family size, parents together or apart, parents' education, family relations |
    | 3. Study | study time, past failures, absences, plans for university, paid classes, family help |
    | 4. Free time | free time, going out, health, internet, activities, relationship |
-   | 5. Grades | first and second period grades (**optional**, you can skip it) |
 
 3. Press **Get my grade**. The result page shows:
    - the predicted grade and its likely range,
@@ -65,13 +64,13 @@ theme. It works on a computer and on a phone. Answers are not saved anywhere.
 - **Model:** `StandardScaler` + `LinearRegression` from scikit-learn.
   In our project notebook Linear Regression was better than the Decision Tree
   and KNN, so we use it here.
-- **Two versions of the model.** Earlier grades say a lot about the final grade,
-  so the app has two models:
+- **No period grades.** As in the notebook, `G1` and `G2` are not used: they
+  almost repeat the final grade (correlation 0.83 and 0.92 with `G3`). The app
+  predicts the grade only from the answers about the student's life and habits.
 
-| Model | Used when | Features | Test MAE | Test RMSE | Test R² | 5-fold CV R² |
-|---|---|---|---|---|---|---|
-| Without grades | step 5 skipped | 20 | 1.99 | 2.43 | 0.28 | 0.29 ± 0.04 |
-| With grades | both G1 and G2 given | 22 | 0.72 | 0.91 | 0.90 | 0.87 ± 0.06 |
+| Model | Features | Test MAE | Test RMSE | Test R² | 5-fold CV R² |
+|---|---|---|---|---|---|
+| Linear Regression | 20 | 1.99 | 2.43 | 0.28 | 0.29 ± 0.04 |
 
 MAE 1.99 means that the prediction is wrong by about 2 points on average.
 The app shows this as the range: prediction ± MAE.
@@ -156,8 +155,7 @@ The trained models are already in `models/`, so you do not need this to run the 
 python train.py --data path/to/student-por.csv
 ```
 
-This writes `models/model_no_grades.joblib`, `models/model_with_grades.joblib`
-and `models/metrics.json`.
+This writes `models/model_no_grades.joblib` and `models/metrics.json`.
 
 ## 7. Tests
 
@@ -169,11 +167,11 @@ pytest
 The tests check:
 - that every answer turns into the right number for the model,
 - that the prediction is always between 0 and 20,
-- that the app uses the model without grades when G1 and G2 are missing,
+- that the app has one model and never asks for G1 or G2,
 - the grade band borders: 9/10, 13/14 and 15/16,
 - that every text exists in all three languages,
-- the quiz itself: next and back, required questions, skipping step 5,
-  editing answers, changing the language.
+- the quiz itself: next and back, required questions, editing answers,
+  clearing answers after the result, changing the language.
 
 One test needs the dataset file and is skipped when it is not there.
 
@@ -186,8 +184,8 @@ The app runs on Streamlit Community Cloud from this public repository.
 3. In **Advanced settings** choose **Python 3.12**.
 4. Press **Deploy**.
 
-Keep `scikit-learn==1.10.0` in `requirements.txt`. The models were saved with
-this version, and a different version may fail to load them.
+Keep `scikit-learn==1.10.0` in `requirements.txt`. The model was saved with
+this version, and a different version may fail to load it.
 
 ## 9. Our decisions
 
@@ -203,8 +201,9 @@ this version, and a different version may fail to load them.
   one term for each feature: `coef * (x - mean) / std`. Each term shows how many
   points an answer adds or takes away compared with an average student.
   For a linear model this is the same as SHAP values.
-- **Only one grade given.** The model with grades needs both G1 and G2, so the
-  app asks for both or for skipping the step.
+- **New quiz after every result.** "Home" on the result page clears all
+  answers, so the next person starts with an empty quiz. "Edit answers" keeps
+  them, to change a few answers and compare.
 - **Privacy.** Answers live only in the open browser tab. Nothing is written to
   disk or to logs. The browser remembers only the chosen theme.
 - **Language in the link.** `?lang=en`, `?lang=ru` or `?lang=kz` opens the app
@@ -215,7 +214,7 @@ this version, and a different version may fail to load them.
 ## 10. Limits
 
 - The model explains only about 28% of the differences in final grades
-  (R² 0.28) without earlier grades. Many things that matter, such as a student's
+  (R² 0.28). Many things that matter, such as a student's
   real level, are not in the quiz.
 - The data comes from two schools in Portugal (2005–2006), so the forecast
   may not fit other schools or countries.

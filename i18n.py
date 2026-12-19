@@ -68,10 +68,6 @@ TEXTS = {
             "internet": {"label": "Есть интернет дома?", "options": {"yes": "Да", "no": "Нет"}},
             "activities": {"label": "Ходишь в кружки или секции?", "options": {"yes": "Да", "no": "Нет"}},
             "romantic": {"label": "Ты в отношениях?", "options": {"yes": "Да", "no": "Нет"}},
-            "G1": {"label": "Оценка за 1-й период",
-                   "help": "Промежуточная оценка по 20-балльной шкале.", "unit": "из 20"},
-            "G2": {"label": "Оценка за 2-й период",
-                   "help": "Промежуточная оценка по 20-балльной шкале.", "unit": "из 20"},
         },
         # ---------- short names for the "what affects" bars ----------
         "contrib": {
@@ -83,16 +79,13 @@ TEXTS = {
             "famsup": "Помощь семьи с учёбой", "freetime": "Свободное время",
             "goout": "Прогулки с друзьями", "health": "Здоровье", "internet": "Интернет дома",
             "activities": "Кружки и секции", "romantic": "В отношениях",
-            "G1": "Оценка за 1-й период", "G2": "Оценка за 2-й период",
         },
         "parent_edu_detail": "мама: {mother}, папа: {father}",
         "scale_detail": "{value} из 5",
         "age_detail": "{value} лет",
         "absences_detail": "{value}",
-        "grade_detail": "{value} из 20",
         "model_names": {
-            "no_grades": "Линейная регрессия без оценок за периоды",
-            "with_grades": "Линейная регрессия с оценками за 1-й и 2-й периоды",
+            "no_grades": "Линейная регрессия",
         },
         # ---------- header ----------
         "nav": {"quiz": "Пройти опрос", "how": "Как это работает", "about": "О модели",
@@ -106,7 +99,7 @@ TEXTS = {
                     "всего на неё влияет.",
             "start": "Узнать свою оценку",
             "how_button": "Как это работает",
-            "checks": ["5 коротких шагов", "Около 3 минут", "Ответы не сохраняются"],
+            "checks": ["4 коротких шага", "Около 3 минут", "Ответы не сохраняются"],
             "example_title": "Так выглядит результат",
             "example_tag": "пример",
             "example_pass": "Скорее всего, сдашь.",
@@ -152,18 +145,13 @@ TEXTS = {
                 "study": ("Учёба", "Как у тебя с учёбой?", "Это влияет на прогноз сильнее всего."),
                 "free": ("Свободное время", "Как проводишь свободное время?",
                          "Отдых, друзья, здоровье."),
-                "grades": ("Оценки", "Оценки за этот год",
-                           "Если знаешь оценки за 1-й и 2-й периоды, прогноз будет намного "
-                           "точнее. Если нет — просто нажми «Пропустить»."),
             },
             "step_of": "Шаг {n} из {total}",
             "back": "Назад",
             "next": "Далее",
-            "skip": "Пропустить",
             "finish": "Узнать оценку",
             "required": "Ответь на этот вопрос",
             "missing_step": "Ответь на отмеченные вопросы, чтобы перейти дальше.",
-            "both_grades": "Укажи обе оценки или нажми «Пропустить».",
             "honest_title": "Отвечай честно",
             "honest_text": "Здесь нет правильных ответов. Чем точнее ответы, тем точнее прогноз.",
             "why_title": "Зачем эти вопросы?",
@@ -190,9 +178,8 @@ TEXTS = {
             "pass_close": "Порог сдачи — 10 баллов. Твой прогноз выше него, но запас небольшой: "
                           "нижняя граница диапазона ниже порога.",
             "pass_safe": "Порог сдачи — 10 баллов. Твой прогноз выше него с хорошим запасом.",
-            "model_with": "Прогноз учитывает твои оценки за 1-й и 2-й периоды.",
-            "model_without": "Прогноз без оценок за периоды — он менее точный. Чтобы уточнить, "
-                             "добавь оценки на шаге «Оценки».",
+            "model_note": "Прогноз строится только по ответам о тебе, семье и привычках, "
+                          "без школьных оценок.",
             "effects_title": "Что сильнее всего влияет на твою оценку",
             "effects_note": "в баллах, по сравнению со средним студентом",
             "whatif_title": "Что если?",
@@ -218,12 +205,13 @@ TEXTS = {
                             "random_state=42). Метрики ниже — на тестовой выборке, которую "
                             "модель не видела.",
             "expert_model": "Модель: StandardScaler + LinearRegression (scikit-learn {version}). "
-                            "Без оценок — {k1} признаков, с оценками — {k2}.",
+                            "{k} признаков. Оценки G1 и G2 не используются: как и в "
+                            "проекте, они почти повторяют итоговую оценку.",
             "expert_contrib": "Вклад признака = коэффициент × (значение − среднее по обучающей "
                               "выборке) / стандартное отклонение. Для линейной модели это "
                               "совпадает со значениями SHAP.",
             "expert_cols": ["Модель", "MAE", "RMSE", "R²", "CV R² (5 фолдов)"],
-            "expert_rows": {"no_grades": "Без оценок G1/G2", "with_grades": "С оценками G1/G2"},
+            "expert_rows": {"no_grades": "Линейная регрессия (без G1/G2)"},
         },
     },
     # =====================================================================
@@ -286,10 +274,6 @@ TEXTS = {
             "activities": {"label": "Үйірмелерге немесе секцияларға барасың ба?",
                            "options": {"yes": "Иә", "no": "Жоқ"}},
             "romantic": {"label": "Біреумен кездесіп жүрсің бе?", "options": {"yes": "Иә", "no": "Жоқ"}},
-            "G1": {"label": "1-кезеңдегі баға",
-                   "help": "20 балдық шкаладағы аралық баға.", "unit": "/ 20"},
-            "G2": {"label": "2-кезеңдегі баға",
-                   "help": "20 балдық шкаладағы аралық баға.", "unit": "/ 20"},
         },
         "contrib": {
             "sex": "Жынысы", "age": "Жасы", "address": "Тұратын жері", "traveltime": "Оқуға жол",
@@ -300,16 +284,14 @@ TEXTS = {
             "paid": "Ақылы қосымша сабақтар", "famsup": "Отбасының көмегі",
             "freetime": "Бос уақыт", "goout": "Достармен серуен", "health": "Денсаулық",
             "internet": "Үйдегі интернет", "activities": "Үйірмелер мен секциялар",
-            "romantic": "Қарым-қатынас", "G1": "1-кезеңдегі баға", "G2": "2-кезеңдегі баға",
+            "romantic": "Қарым-қатынас",
         },
         "parent_edu_detail": "анасы: {mother}, әкесі: {father}",
         "scale_detail": "{value} / 5",
         "age_detail": "{value} жас",
         "absences_detail": "{value}",
-        "grade_detail": "{value} / 20",
         "model_names": {
-            "no_grades": "Кезеңдік бағаларсыз сызықтық регрессия",
-            "with_grades": "1- және 2-кезең бағаларымен сызықтық регрессия",
+            "no_grades": "Сызықтық регрессия",
         },
         "nav": {"quiz": "Сауалнамадан өту", "how": "Бұл қалай жұмыс істейді", "about": "Модель туралы",
                 "exit": "Шығу", "edit": "Жауаптарды өзгерту"},
@@ -321,7 +303,7 @@ TEXTS = {
                     "әсер ететінін көрсетеді.",
             "start": "Бағамды білу",
             "how_button": "Бұл қалай жұмыс істейді",
-            "checks": ["5 қысқа қадам", "Шамамен 3 минут", "Жауаптар сақталмайды"],
+            "checks": ["4 қысқа қадам", "Шамамен 3 минут", "Жауаптар сақталмайды"],
             "example_title": "Нәтиже осылай көрінеді",
             "example_tag": "мысал",
             "example_pass": "Тапсыруың ықтимал.",
@@ -364,18 +346,13 @@ TEXTS = {
                            "Модель қандай ортада оқитыныңды ескереді."),
                 "study": ("Оқу", "Оқуың қалай?", "Бұл болжамға ең көп әсер етеді."),
                 "free": ("Бос уақыт", "Бос уақытыңды қалай өткізесің?", "Демалыс, достар, денсаулық."),
-                "grades": ("Бағалар", "Биылғы бағалар",
-                           "1- және 2-кезеңдегі бағаларыңды білсең, болжам әлдеқайда дәл болады. "
-                           "Білмесең — «Өткізіп жіберу» батырмасын бас."),
             },
             "step_of": "{total} қадамның {n}-сі",
             "back": "Артқа",
             "next": "Әрі қарай",
-            "skip": "Өткізіп жіберу",
             "finish": "Бағамды білу",
             "required": "Бұл сұраққа жауап бер",
             "missing_step": "Әрі өту үшін белгіленген сұрақтарға жауап бер.",
-            "both_grades": "Екі бағаны да көрсет немесе «Өткізіп жіберу» батырмасын бас.",
             "honest_title": "Шынайы жауап бер",
             "honest_text": "Мұнда дұрыс не бұрыс жауап жоқ. Жауаптар неғұрлым дәл болса, болжам "
                            "соғұрлым дәл болады.",
@@ -402,9 +379,8 @@ TEXTS = {
             "pass_close": "Өту шегі — 10 балл. Болжамың одан жоғары, бірақ қор аз: аралықтың "
                           "төменгі шегі өту шегінен төмен.",
             "pass_safe": "Өту шегі — 10 балл. Болжамың одан жақсы қормен жоғары.",
-            "model_with": "Болжам 1- және 2-кезеңдегі бағаларыңды ескереді.",
-            "model_without": "Болжам кезеңдік бағаларсыз жасалды, сондықтан дәлдігі төменірек. "
-                             "Нақтылау үшін «Бағалар» қадамында бағаларыңды қос.",
+            "model_note": "Болжам тек өзің, отбасың және әдеттерің туралы жауаптарға "
+                          "негізделген, мектеп бағалары ескерілмейді.",
             "effects_title": "Бағаңа не көбірек әсер етеді",
             "effects_note": "балмен, орташа студентпен салыстырғанда",
             "whatif_title": "Ал егер?",
@@ -430,12 +406,13 @@ TEXTS = {
                             "random_state=42). Төмендегі метрикалар модель көрмеген тест "
                             "жиынында есептелді.",
             "expert_model": "Модель: StandardScaler + LinearRegression (scikit-learn {version}). "
-                            "Бағаларсыз — {k1} белгі, бағалармен — {k2}.",
+                            "{k} белгі. G1 және G2 бағалары қолданылмайды: жобадағыдай, "
+                            "олар қорытынды бағаны қайталайды дерлік.",
             "expert_contrib": "Белгінің үлесі = коэффициент × (мән − оқыту жиынындағы орташа) / "
                               "стандартты ауытқу. Сызықтық модель үшін бұл SHAP мәндерімен "
                               "сәйкес келеді.",
             "expert_cols": ["Модель", "MAE", "RMSE", "R²", "CV R² (5 фолд)"],
-            "expert_rows": {"no_grades": "G1/G2 бағаларсыз", "with_grades": "G1/G2 бағаларымен"},
+            "expert_rows": {"no_grades": "Сызықтық регрессия (G1/G2 жоқ)"},
         },
     },
     # =====================================================================
@@ -495,10 +472,6 @@ TEXTS = {
             "internet": {"label": "Do you have internet at home?", "options": {"yes": "Yes", "no": "No"}},
             "activities": {"label": "Do you go to clubs or sports?", "options": {"yes": "Yes", "no": "No"}},
             "romantic": {"label": "Are you in a relationship?", "options": {"yes": "Yes", "no": "No"}},
-            "G1": {"label": "Grade for period 1", "help": "Interim grade on the 0–20 scale.",
-                   "unit": "of 20"},
-            "G2": {"label": "Grade for period 2", "help": "Interim grade on the 0–20 scale.",
-                   "unit": "of 20"},
         },
         "contrib": {
             "sex": "Gender", "age": "Age", "address": "Where you live", "traveltime": "Trip to school",
@@ -509,16 +482,13 @@ TEXTS = {
             "famsup": "Family help with study", "freetime": "Free time",
             "goout": "Going out with friends", "health": "Health", "internet": "Internet at home",
             "activities": "Clubs and sports", "romantic": "Relationship",
-            "G1": "Grade for period 1", "G2": "Grade for period 2",
         },
         "parent_edu_detail": "mother: {mother}, father: {father}",
         "scale_detail": "{value} of 5",
         "age_detail": "{value} years",
         "absences_detail": "{value}",
-        "grade_detail": "{value} of 20",
         "model_names": {
-            "no_grades": "Linear regression without period grades",
-            "with_grades": "Linear regression with period 1 and 2 grades",
+            "no_grades": "Linear regression",
         },
         "nav": {"quiz": "Take the quiz", "how": "How it works", "about": "About the model",
                 "exit": "Exit", "edit": "Edit answers"},
@@ -530,7 +500,7 @@ TEXTS = {
                     "what affects it most.",
             "start": "Get my grade",
             "how_button": "How it works",
-            "checks": ["5 short steps", "About 3 minutes", "Answers are not saved"],
+            "checks": ["4 short steps", "About 3 minutes", "Answers are not saved"],
             "example_title": "This is how the result looks",
             "example_tag": "example",
             "example_pass": "You will most likely pass.",
@@ -574,18 +544,13 @@ TEXTS = {
                 "study": ("Studies", "How are your studies going?",
                           "This affects the forecast the most."),
                 "free": ("Free time", "How do you spend your free time?", "Rest, friends, health."),
-                "grades": ("Grades", "Your grades this year",
-                           "If you know your grades for periods 1 and 2, the forecast will be "
-                           "much more accurate. If not, just press “Skip”."),
             },
             "step_of": "Step {n} of {total}",
             "back": "Back",
             "next": "Next",
-            "skip": "Skip",
             "finish": "Get my grade",
             "required": "Please answer this question",
             "missing_step": "Answer the marked questions to continue.",
-            "both_grades": "Enter both grades or press “Skip”.",
             "honest_title": "Answer honestly",
             "honest_text": "There are no right answers here. The more accurate your answers, the "
                            "more accurate the forecast.",
@@ -612,9 +577,8 @@ TEXTS = {
             "pass_close": "The pass mark is 10 points. Your forecast is above it, but the margin "
                           "is small: the lower end of the range is below the pass mark.",
             "pass_safe": "The pass mark is 10 points. Your forecast is above it with a good margin.",
-            "model_with": "The forecast uses your grades for periods 1 and 2.",
-            "model_without": "This forecast is without period grades, so it is less accurate. To "
-                             "improve it, add your grades in the “Grades” step.",
+            "model_note": "The forecast uses only your answers about yourself, your family "
+                          "and your habits, not your school grades.",
             "effects_title": "What affects your grade most",
             "effects_note": "in points, compared with an average student",
             "whatif_title": "What if?",
@@ -640,11 +604,12 @@ TEXTS = {
                             "random_state=42). The metrics below are on the test set, which the "
                             "model did not see.",
             "expert_model": "Model: StandardScaler + LinearRegression (scikit-learn {version}). "
-                            "Without grades: {k1} features, with grades: {k2}.",
+                            "{k} features. G1 and G2 are not used: as in the project, "
+                            "they almost repeat the final grade.",
             "expert_contrib": "Feature contribution = coefficient × (value − training mean) / "
                               "standard deviation. For a linear model this equals the SHAP values.",
             "expert_cols": ["Model", "MAE", "RMSE", "R²", "CV R² (5 folds)"],
-            "expert_rows": {"no_grades": "Without G1/G2 grades", "with_grades": "With G1/G2 grades"},
+            "expert_rows": {"no_grades": "Linear regression (no G1/G2)"},
         },
     },
 }

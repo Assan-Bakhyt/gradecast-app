@@ -15,7 +15,6 @@ RAW_COLUMNS = [
     "studytime", "failures", "paid", "famsup", "activities", "higher", "internet",
     "romantic", "famrel", "freetime", "goout", "health", "absences",
 ]
-GRADE_COLUMNS = ["G1", "G2"]
 
 # 0/1 in alphabetical order, the same as in the notebook
 BINARY_MAPS = {
@@ -37,10 +36,9 @@ FEATURES = [
     "failures", "paid", "famsup", "activities", "higher", "internet", "romantic",
     "famrel", "freetime", "goout", "health", "parent_edu", "absences_log",
 ]
-FEATURES_WITH_GRADES = FEATURES + GRADE_COLUMNS
 
 
-def make_features(raw, with_grades):
+def make_features(raw):
     """Turn raw dataset columns into the model features."""
     X = pd.DataFrame(index=raw.index)
     for col in FEATURES:
@@ -52,9 +50,6 @@ def make_features(raw, with_grades):
             X[col] = raw[col].map(BINARY_MAPS[col])
         else:
             X[col] = raw[col]
-    if with_grades:
-        for col in GRADE_COLUMNS:
-            X[col] = raw[col]
     # A value outside the known categories becomes NaN after map()
     if X.isna().any().any():
         bad = list(X.columns[X.isna().any()])
@@ -62,11 +57,10 @@ def make_features(raw, with_grades):
     return X.astype(float)
 
 
-def answers_to_frame(answers, with_grades):
+def answers_to_frame(answers):
     """One quiz result (dict) -> one-row DataFrame of model features."""
-    cols = RAW_COLUMNS + (GRADE_COLUMNS if with_grades else [])
-    missing = [c for c in cols if answers.get(c) is None]
+    missing = [c for c in RAW_COLUMNS if answers.get(c) is None]
     if missing:
         raise ValueError(f"Missing answers: {missing}")
-    raw = pd.DataFrame([{c: answers[c] for c in cols}])
-    return make_features(raw, with_grades)
+    raw = pd.DataFrame([{c: answers[c] for c in RAW_COLUMNS}])
+    return make_features(raw)

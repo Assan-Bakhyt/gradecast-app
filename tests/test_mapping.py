@@ -30,7 +30,7 @@ for q in ["higher", "paid", "famsup", "internet", "activities", "romantic"]:
 for q in ["famrel", "freetime", "goout", "health"]:
     SPEC_TABLE += [(q, str(v), v) for v in range(1, 6)]
 
-NUMBER_RANGES = {"age": (15, 22), "absences": (0, 93), "G1": (0, 20), "G2": (0, 20)}
+NUMBER_RANGES = {"age": (15, 22), "absences": (0, 93)}
 
 
 @pytest.mark.parametrize("question, label, value", SPEC_TABLE)
@@ -62,8 +62,8 @@ def test_number_ranges(question, bounds):
 def test_steps_cover_all_questions_once():
     asked = [q for step in STEPS for q in step["questions"]]
     assert sorted(asked) == sorted(QUESTIONS)
-    assert len(STEPS) == 5
-    assert [s["optional"] for s in STEPS] == [False, False, False, False, True]
+    assert len(STEPS) == 4
+    assert "G1" not in QUESTIONS and "G2" not in QUESTIONS
     # Every raw dataset column used by the model is asked in the quiz
     assert set(RAW_COLUMNS) == set(REQUIRED)
 
@@ -76,7 +76,7 @@ def test_answers_to_features():
         "freetime": 3, "goout": 4, "health": 5, "internet": "yes",
         "activities": "yes", "romantic": "no",
     }
-    X = answers_to_frame(answers, with_grades=False)
+    X = answers_to_frame(answers)
     row = X.iloc[0]
     assert list(X.columns) == FEATURES
     assert row["sex"] == 1 and row["address"] == 1 and row["famsize"] == 0
@@ -88,7 +88,7 @@ def test_answers_to_features():
 
 def test_missing_answer_is_an_error():
     with pytest.raises(ValueError):
-        answers_to_frame({"sex": "M"}, with_grades=False)
+        answers_to_frame({"sex": "M"})
 
 
 DATA = Path(__file__).resolve().parent.parent.parent / "data" / "student-por.csv"
@@ -98,7 +98,7 @@ DATA = Path(__file__).resolve().parent.parent.parent / "data" / "student-por.csv
 def test_encoding_matches_notebook_on_real_data():
     """The fixed 0/1 maps give the same result as the notebook's sorted-unique rule."""
     df = pd.read_csv(DATA, sep=";")
-    X = make_features(df, with_grades=False)
+    X = make_features(df)
     for col in ["sex", "address", "famsize", "Pstatus", "higher", "romantic"]:
         values = sorted(df[col].unique())
         expected = df[col].map({values[0]: 0, values[1]: 1}).astype(float)

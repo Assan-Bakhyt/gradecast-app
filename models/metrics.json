@@ -4,7 +4,6 @@
   "sklearn_version": "1.10.0",
   "no_grades": {
     "model": "StandardScaler + LinearRegression",
-    "with_grades": false,
     "features": [
       "sex",
       "age",
@@ -36,42 +35,5 @@
     "train_r2": 0.348,
     "cv_r2_mean": 0.287,
     "cv_r2_std": 0.043
-  },
-  "with_grades": {
-    "model": "StandardScaler + LinearRegression",
-    "with_grades": true,
-    "features": [
-      "sex",
-      "age",
-      "address",
-      "famsize",
-      "Pstatus",
-      "traveltime",
-      "studytime",
-      "failures",
-      "paid",
-      "famsup",
-      "activities",
-      "higher",
-      "internet",
-      "romantic",
-      "famrel",
-      "freetime",
-      "goout",
-      "health",
-      "parent_edu",
-      "absences_log",
-      "G1",
-      "G2"
-    ],
-    "n_features": 22,
-    "n_train": 507,
-    "n_test": 127,
-    "mae": 0.72,
-    "rmse": 0.911,
-    "r2": 0.899,
-    "train_r2": 0.884,
-    "cv_r2_mean": 0.874,
-    "cv_r2_std": 0.058
   }
 }

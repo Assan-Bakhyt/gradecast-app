@@ -1,11 +1,11 @@
-"""Quiz screen: 5 steps, step pills, progress bar, Back / Next."""
+"""Quiz screen: 4 steps, step pills, progress bar, Back / Next."""
 
 import streamlit as st
 
-from core.questions import GRADES, QUESTIONS, STEPS, is_valid, missing_answers, option_label
+from core.questions import QUESTIONS, STEPS, is_valid, missing_answers, option_label
 from ui.common import ICON_LOCK, header, lang, t
 from ui.state import (
-    clear_grades, clear_messages, first_incomplete_required, go, step_complete,
+    clear_messages, first_incomplete_required, go, step_complete,
     sync_answers, widget_key,
 )
 
@@ -63,18 +63,7 @@ def finish():
     if blocked is not None:
         block_on_step(blocked)
         return
-    given = [g for g in GRADES if ss.answers.get(g) is not None]
-    if len(given) == 1:
-        ss.grades_error = True
-        ss.show_errors = True
-        ss.notice = "quiz.both_grades"
-        return
     go("result")
-
-
-def skip_grades():
-    clear_grades()
-    finish()
 
 
 # ---------- drawing ----------
@@ -153,11 +142,9 @@ def nav_buttons(index):
         else:
             st.html("<span></span>", width="content")
         if last:
-            with st.container(horizontal=True, width="content", gap="small"):
-                st.button(t("quiz.skip"), key="skip", on_click=skip_grades)
-                st.button(t("quiz.finish"), type="primary", key="accent_finish",
-                          icon=":material/arrow_forward:", icon_position="right",
-                          on_click=finish)
+            st.button(t("quiz.finish"), type="primary", key="accent_finish",
+                      icon=":material/arrow_forward:", icon_position="right",
+                      on_click=finish)
         else:
             st.button(t("quiz.next"), type="primary", key="next", on_click=next_step,
                       icon=":material/arrow_forward:", icon_position="right")
@@ -205,8 +192,7 @@ def render():
             else:
                 st.html('<div class="form-error-empty"></div>')
             for position, question in enumerate(step["questions"]):
-                required = not step["optional"] or ss.grades_error
-                show_error = (ss.show_errors and required
+                show_error = (ss.show_errors
                               and not is_valid(question, ss.get(widget_key(question),
                                                                 ss.answers.get(question))))
                 question_widget(question, index, position, show_error)

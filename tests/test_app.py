@@ -42,8 +42,9 @@ def fill_required_steps(at, answers=ANSWERS):
     for index in range(4):
         assert at.session_state["step"] == index
         fill_step(at, index, answers)
-        at.button(key="next").click().run()
-    assert at.session_state["step"] == 4
+        if index < 3:
+            at.button(key="next").click().run()
+    assert at.session_state["step"] == 3
 
 
 def page_text(at):
@@ -54,7 +55,7 @@ def page_text(at):
 def test_no_exceptions_on_every_screen():
     at = start_quiz()
     fill_required_steps(at)
-    at.button(key="skip").click().run()
+    at.button(key="accent_finish").click().run()
     assert not at.exception
     assert at.session_state["page"] == "result"
 
@@ -90,37 +91,30 @@ def test_step_pill_cannot_jump_over_empty_steps():
     assert at.session_state["show_errors"] is True
 
 
-def test_skip_grades_uses_model_without_grades():
+def test_quiz_has_four_steps_and_no_grades():
     at = start_quiz()
     fill_required_steps(at)
-    at.button(key="skip").click().run()
-    assert at.session_state["page"] == "result"
-    assert at.session_state["answers"]["G1"] is None
-    assert "без оценок" in page_text(at)
-
-
-def test_grades_use_model_with_grades():
-    at = start_quiz()
-    fill_required_steps(at)
-    fill_step(at, 4, {"G1": 11, "G2": 12})
+    # The last step ends with "Get my grade", there is no grades step and no Skip
+    assert "skip" not in [b.key for b in at.button]
+    assert "next" not in [b.key for b in at.button]
+    assert "q_G1" not in [n.key for n in at.number_input]
     at.button(key="accent_finish").click().run()
     assert at.session_state["page"] == "result"
-    assert "с оценками" in page_text(at)
+    assert "G1" not in at.session_state["answers"]
+    assert "без школьных оценок" in page_text(at)
 
 
-def test_one_grade_only_is_blocked():
+def test_finish_is_blocked_until_last_step_is_answered():
     at = start_quiz()
-    fill_required_steps(at)
-    fill_step(at, 4, {"G1": 11})
+    fill_required_steps(at, {q: v for q, v in ANSWERS.items() if q != "romantic"})
     at.button(key="accent_finish").click().run()
     assert at.session_state["page"] == "quiz"
-    assert at.session_state["grades_error"] is True
+    assert at.session_state["show_errors"] is True
 
 
 def test_edit_answers_returns_filled_quiz():
     at = start_quiz()
     fill_required_steps(at)
-    fill_step(at, 4, {"G1": 11, "G2": 12})
     at.button(key="accent_finish").click().run()
     at.button(key="accent_edit").click().run()
     assert at.session_state["page"] == "quiz"
@@ -128,18 +122,17 @@ def test_edit_answers_returns_filled_quiz():
     assert at.segmented_control(key="q_sex").value == "F"
     assert at.segmented_control(key="q_traveltime").value == 3
     # Go through all steps again without touching anything: answers are still there
-    for _ in range(4):
+    for _ in range(3):
         at.button(key="next").click().run()
-    assert at.number_input(key="q_G1").value == 11
+    assert at.segmented_control(key="q_romantic").value == "yes"
     at.button(key="accent_finish").click().run()
     assert at.session_state["page"] == "result"
-    assert at.session_state["answers"] == {**ANSWERS, "G1": 11, "G2": 12}
+    assert at.session_state["answers"] == ANSWERS
 
 
 def test_home_after_result_clears_answers():
     at = start_quiz()
     fill_required_steps(at)
-    fill_step(at, 4, {"G1": 11, "G2": 12})
     at.button(key="accent_finish").click().run()
     assert at.session_state["page"] == "result"
     at.button(key="outline_home").click().run()
@@ -183,6 +176,6 @@ def test_result_in_english():
     at = start_quiz()
     fill_required_steps(at)
     at.segmented_control(key="lang_switch").set_value("en").run()
-    at.button(key="skip").click().run()
+    at.button(key="accent_finish").click().run()
     assert not at.exception
-    assert "without period grades" in page_text(at)
+    assert "not your school grades" in page_text(at)

@@ -37,24 +37,19 @@ QUESTIONS = {
     "internet": {"type": "chips", "options": YES_NO},
     "activities": {"type": "chips", "options": YES_NO},
     "romantic": {"type": "chips", "options": YES_NO},
-    # step 5: grades (optional)
-    "G1": {"type": "num", "min": 0, "max": 20},
-    "G2": {"type": "num", "min": 0, "max": 20},
 }
 
+# G1 and G2 (period grades) are not asked: as in the project notebook, they
+# almost repeat the final grade, and the app predicts it from the answers only.
 STEPS = [
-    {"id": "about", "questions": ["sex", "age", "address", "traveltime"], "optional": False},
-    {"id": "family", "questions": ["famsize", "Pstatus", "Medu", "Fedu", "famrel"], "optional": False},
-    {"id": "study", "questions": ["studytime", "failures", "absences", "higher", "paid", "famsup"],
-     "optional": False},
-    {"id": "free", "questions": ["freetime", "goout", "health", "internet", "activities", "romantic"],
-     "optional": False},
-    {"id": "grades", "questions": ["G1", "G2"], "optional": True},
+    {"id": "about", "questions": ["sex", "age", "address", "traveltime"]},
+    {"id": "family", "questions": ["famsize", "Pstatus", "Medu", "Fedu", "famrel"]},
+    {"id": "study", "questions": ["studytime", "failures", "absences", "higher", "paid", "famsup"]},
+    {"id": "free", "questions": ["freetime", "goout", "health", "internet", "activities", "romantic"]},
 ]
 
-# Questions that must be answered before a prediction
-REQUIRED = [q for step in STEPS if not step["optional"] for q in step["questions"]]
-GRADES = ["G1", "G2"]
+# Every question must be answered before a prediction
+REQUIRED = [q for step in STEPS for q in step["questions"]]
 
 
 def option_label(question, value, lang="ru"):

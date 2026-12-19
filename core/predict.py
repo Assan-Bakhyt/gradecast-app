@@ -13,7 +13,7 @@ model this is the same as SHAP values, so we do not need the shap library.
 
 import math
 
-from core.features import GRADE_COLUMNS, answers_to_frame
+from core.features import answers_to_frame
 from core.model import load_metrics, load_models
 from core.questions import option_label
 from i18n import t
@@ -30,11 +30,6 @@ def clip_grade(value):
 def round_half_up(value):
     """12.5 -> 13. Python's round() gives 12 here (it rounds to even)."""
     return int(math.floor(value + 0.5))
-
-
-def has_grades(answers):
-    """The grades model is used only when both G1 and G2 are given."""
-    return all(answers.get(col) is not None for col in GRADE_COLUMNS)
 
 
 def band_for(prediction):
@@ -60,8 +55,6 @@ def feature_detail(feature, answers, lang="ru"):
         return t("absences_detail", lang).format(value=answers["absences"])
     if feature == "age":
         return t("age_detail", lang).format(value=answers["age"])
-    if feature in GRADE_COLUMNS:
-        return t("grade_detail", lang).format(value=answers[feature])
     if feature in ("famrel", "freetime", "goout", "health"):
         return t("scale_detail", lang).format(value=answers[feature])
     return option_label(feature, answers[feature], lang)
@@ -92,11 +85,11 @@ def contributions(pipeline, X, answers, top=5, lang="ru"):
 
 def predict(answers, top=5, lang="ru"):
     """Predict the final grade G3 for one quiz result."""
-    key = "with_grades" if has_grades(answers) else "no_grades"
+    key = "no_grades"
     pipeline = load_models()[key]
     metrics = load_metrics()[key]
 
-    X = answers_to_frame(answers, with_grades=(key == "with_grades"))
+    X = answers_to_frame(answers)
     raw_prediction = float(pipeline.predict(X)[0])
     prediction = round(clip_grade(raw_prediction), 1)
 
@@ -114,7 +107,6 @@ def predict(answers, top=5, lang="ru"):
         "passed": band != "fail",
         "model": {
             "name": t(f"model_names.{key}", lang),
-            "with_grades": key == "with_grades",
             "mae": metrics["mae"],
             "rmse": metrics["rmse"],
             "r2": metrics["r2"],
