@@ -14,7 +14,7 @@ language course on a 0–20 scale. The student answers a short quiz about
 themselves, their family and their study habits, and a Linear Regression model
 trained on real school data shows the most likely grade and what affects it.
 
-**Live app:** _the Streamlit Community Cloud link goes here after the first deploy_
+**Live app:** https://gradecast3d.streamlit.app (no login, works on a phone; add `?lang=en`, `?lang=ru` or `?lang=kz` to choose the language)
 
 ---
 
