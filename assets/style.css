@@ -173,6 +173,12 @@ html, [data-testid="stMain"] { scroll-behavior: smooth; }
 .stApp [data-testid="stNumberInput"] input::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); opacity: .7; }
 .stApp [data-testid="stNumberInputStepDown"],
 .stApp [data-testid="stNumberInputStepUp"] { background: transparent !important; color: var(--text) !important; }
+/* Streamlit draws the + and - icons in its light theme colour (navy, 40%):
+   use the text colour, white in the dark theme and navy in the light one */
+.stApp [data-testid="stNumberInputStepDown"] svg,
+.stApp [data-testid="stNumberInputStepUp"] svg,
+.stApp [data-testid="stNumberInputStepDown"] svg path,
+.stApp [data-testid="stNumberInputStepUp"] svg path { fill: var(--text) !important; color: var(--text) !important; }
 .stApp [data-testid="stNumberInputStepDown"]:hover,
 .stApp [data-testid="stNumberInputStepUp"]:hover { background: var(--chip) !important; }
 
