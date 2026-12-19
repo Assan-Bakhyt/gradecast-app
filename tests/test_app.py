@@ -136,6 +136,22 @@ def test_edit_answers_returns_filled_quiz():
     assert at.session_state["answers"] == {**ANSWERS, "G1": 11, "G2": 12}
 
 
+def test_home_after_result_clears_answers():
+    at = start_quiz()
+    fill_required_steps(at)
+    fill_step(at, 4, {"G1": 11, "G2": 12})
+    at.button(key="accent_finish").click().run()
+    assert at.session_state["page"] == "result"
+    at.button(key="outline_home").click().run()
+    assert at.session_state["page"] == "home"
+    assert at.session_state["answers"] == {}
+    # The next quiz starts empty, on the first step
+    at.button(key="accent_start").click().run()
+    assert at.session_state["step"] == 0
+    assert at.segmented_control(key="q_sex").value is None
+    assert at.number_input(key="q_age").value is None
+
+
 @pytest.mark.parametrize("button", ["nav_exit"])
 def test_exit_goes_home(button):
     at = start_quiz()

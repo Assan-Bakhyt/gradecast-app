@@ -51,9 +51,24 @@ def clear_messages():
     ss.notice = None
 
 
+def reset_quiz():
+    """Forget every answer, so the next person starts with an empty quiz."""
+    ss = st.session_state
+    ss.answers = {}
+    for key in [widget_key(q) for q in QUESTIONS] + ["wi_studytime", "wi_goout"]:
+        if key in ss:
+            del ss[key]
+    ss.step = 0
+    ss.step_dir = "fwd"
+
+
 def go(page, step=None):
     sync_answers()
     ss = st.session_state
+    # Leaving the result screen (except "Change answers") ends this quiz:
+    # all answers are cleared, the next quiz starts empty.
+    if ss.page == "result" and page != "quiz":
+        reset_quiz()
     ss.page = page
     if step is not None:
         ss.step = step

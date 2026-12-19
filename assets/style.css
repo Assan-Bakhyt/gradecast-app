@@ -498,9 +498,16 @@ html, [data-testid="stMain"] { scroll-behavior: smooth; }
 .whatif-out .delta.down { color: #F0A562; }
 
 /* ---------- expander ---------- */
-[data-testid="stExpander"] details { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; }
+[data-testid="stExpander"] details { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
 [data-testid="stExpander"] summary, [data-testid="stExpander"] summary p { color: var(--text) !important; }
-[data-testid="stExpander"] summary:hover { color: var(--text); }
+[data-testid="stExpanderDetails"] { border-color: var(--border) !important; }
+.stApp [data-testid="stMarkdownContainer"] tr { border-color: var(--border); }
+/* Streamlit paints the open header with its light theme colour: keep it in our theme */
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] details[open] > summary { background: transparent !important; transition: background-color .2s ease; }
+[data-testid="stExpander"] summary:hover,
+[data-testid="stExpander"] summary:focus-visible,
+[data-testid="stExpander"] details[open] > summary:hover { background: var(--chip) !important; color: var(--text); }
 .stApp [data-testid="stMarkdownContainer"] table { font-size: 0.85rem; }
 .stApp [data-testid="stMarkdownContainer"] th,
 .stApp [data-testid="stMarkdownContainer"] td { color: var(--text); border-color: var(--border); background: transparent; }
